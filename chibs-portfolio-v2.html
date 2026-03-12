@@ -1,0 +1,1040 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Chibs — Web3 Portfolio</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Syne:wght@400;600;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg: #050810;
+    --bg2: #080d1a;
+    --card: rgba(255,255,255,0.03);
+    --border: rgba(0,240,200,0.15);
+    --cyan: #00f0c8;
+    --electric: #00cfff;
+    --purple: #a259ff;
+    --magenta: #ff2dce;
+    --text: #e8f0ff;
+    --muted: #8899bb;
+    --glow: 0 0 30px rgba(0,240,200,0.25);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* Custom cursor */
+  .cursor {
+    width: 12px; height: 12px;
+    background: var(--cyan);
+    border-radius: 50%;
+    position: fixed;
+    pointer-events: none;
+    z-index: 9999;
+    transform: translate(-50%, -50%);
+    transition: transform 0.1s, width 0.2s, height 0.2s, background 0.2s;
+    mix-blend-mode: screen;
+  }
+  .cursor-ring {
+    width: 36px; height: 36px;
+    border: 1.5px solid var(--cyan);
+    border-radius: 50%;
+    position: fixed;
+    pointer-events: none;
+    z-index: 9998;
+    transform: translate(-50%, -50%);
+    transition: transform 0.15s ease, width 0.3s, height 0.3s;
+    opacity: 0.5;
+  }
+
+  /* Grid noise overlay */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,240,200,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,240,200,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1.2rem 4rem;
+    background: rgba(5,8,16,0.85);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-logo {
+    font-family: 'Orbitron', monospace;
+    font-weight: 900;
+    font-size: 1.3rem;
+    color: var(--cyan);
+    letter-spacing: 0.15em;
+    text-shadow: var(--glow);
+  }
+  .nav-links { display: flex; gap: 2rem; list-style: none; }
+  .nav-links a {
+    text-decoration: none;
+    color: var(--muted);
+    font-size: 0.78rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--cyan); }
+
+  /* SECTIONS */
+  section {
+    position: relative;
+    z-index: 1;
+    padding: 7rem 4rem;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  /* ─── HERO ─── */
+  #hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    max-width: 100%;
+    padding: 0 6rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-bg-orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(100px);
+    pointer-events: none;
+  }
+  .orb1 { width: 600px; height: 600px; background: rgba(0,240,200,0.08); top: -150px; right: -100px; }
+  .orb2 { width: 400px; height: 400px; background: rgba(162,89,255,0.1); bottom: -50px; left: 100px; }
+  .orb3 { width: 300px; height: 300px; background: rgba(255,45,206,0.07); top: 40%; left: 50%; }
+
+  .hero-eyebrow {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.75rem;
+    letter-spacing: 0.35em;
+    color: var(--cyan);
+    text-transform: uppercase;
+    margin-bottom: 1.5rem;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.2s forwards;
+  }
+
+  .hero-name {
+    font-family: 'Orbitron', monospace;
+    font-size: clamp(4rem, 10vw, 9rem);
+    font-weight: 900;
+    line-height: 0.9;
+    letter-spacing: -0.02em;
+    background: linear-gradient(135deg, #fff 30%, var(--cyan) 70%, var(--purple) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    opacity: 0;
+    animation: fadeUp 0.9s 0.4s forwards;
+  }
+
+  .hero-roles {
+    margin-top: 1.5rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    opacity: 0;
+    animation: fadeUp 0.9s 0.6s forwards;
+  }
+  .role-tag {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 0.4rem 1rem;
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    color: var(--cyan);
+    background: rgba(0,240,200,0.05);
+    transition: background 0.2s, border-color 0.2s;
+  }
+  .role-tag:hover { background: rgba(0,240,200,0.12); border-color: var(--cyan); }
+
+  .hero-tagline {
+    margin-top: 2rem;
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: var(--muted);
+    max-width: 550px;
+    line-height: 1.6;
+    opacity: 0;
+    animation: fadeUp 0.9s 0.8s forwards;
+  }
+  .hero-tagline span { color: var(--text); }
+
+  .hero-cta {
+    margin-top: 3rem;
+    display: flex;
+    gap: 1rem;
+    opacity: 0;
+    animation: fadeUp 0.9s 1s forwards;
+  }
+  .btn-primary {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.75rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    padding: 0.85rem 2rem;
+    background: var(--cyan);
+    color: var(--bg);
+    border: none;
+    text-decoration: none;
+    font-weight: 700;
+    transition: box-shadow 0.2s, transform 0.2s;
+    clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
+  }
+  .btn-primary:hover { box-shadow: 0 0 30px rgba(0,240,200,0.5); transform: translateY(-2px); }
+  .btn-outline {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.75rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    padding: 0.85rem 2rem;
+    border: 1px solid var(--border);
+    color: var(--text);
+    background: transparent;
+    text-decoration: none;
+    transition: border-color 0.2s, color 0.2s;
+    clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
+  }
+  .btn-outline:hover { border-color: var(--cyan); color: var(--cyan); }
+
+  /* Social pills */
+  .social-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.68rem;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    text-decoration: none;
+    padding: 0.45rem 1rem;
+    border: 1px solid var(--border);
+    transition: color 0.2s, border-color 0.2s, background 0.2s;
+    clip-path: polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 6px 100%, 0 calc(100% - 6px));
+  }
+  .social-pill:hover { color: var(--cyan); border-color: var(--cyan); background: rgba(0,240,200,0.05); }
+
+  /* Scroll indicator */
+  .scroll-hint {
+    position: absolute;
+    bottom: 3rem;
+    left: 6rem;
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    color: var(--muted);
+    text-transform: uppercase;
+    opacity: 0;
+    animation: fadeUp 1s 1.3s forwards;
+  }
+  .scroll-line {
+    width: 40px; height: 1px;
+    background: linear-gradient(90deg, var(--cyan), transparent);
+    animation: pulse 2s infinite;
+  }
+
+  /* ─── SECTION HEADERS ─── */
+  .section-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.4em;
+    color: var(--cyan);
+    text-transform: uppercase;
+    margin-bottom: 0.8rem;
+  }
+  .section-title {
+    font-family: 'Orbitron', monospace;
+    font-size: clamp(1.8rem, 4vw, 3rem);
+    font-weight: 900;
+    color: var(--text);
+    margin-bottom: 3rem;
+    position: relative;
+    display: inline-block;
+  }
+  .section-title::after {
+    content: '';
+    position: absolute;
+    bottom: -8px;
+    left: 0;
+    width: 50%;
+    height: 2px;
+    background: linear-gradient(90deg, var(--cyan), transparent);
+  }
+
+  /* ─── ABOUT ─── */
+  #about .about-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.5fr;
+    gap: 5rem;
+    align-items: center;
+  }
+  .about-visual {
+    position: relative;
+  }
+  .about-avatar {
+    width: 100%;
+    aspect-ratio: 1;
+    background: linear-gradient(135deg, rgba(0,240,200,0.1), rgba(162,89,255,0.15));
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Orbitron', monospace;
+    font-size: 5rem;
+    font-weight: 900;
+    color: var(--cyan);
+    clip-path: polygon(0 5%, 5% 0, 95% 0, 100% 5%, 100% 95%, 95% 100%, 5% 100%, 0 95%);
+    position: relative;
+    overflow: hidden;
+  }
+  .about-avatar::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(45deg, transparent 40%, rgba(0,240,200,0.05) 50%, transparent 60%);
+    animation: shimmer 3s infinite;
+  }
+  .about-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1px;
+    margin-top: 1px;
+    border: 1px solid var(--border);
+  }
+  .stat-box {
+    background: var(--card);
+    padding: 1.2rem;
+    border: 1px solid var(--border);
+    text-align: center;
+  }
+  .stat-num {
+    font-family: 'Orbitron', monospace;
+    font-size: 1.8rem;
+    font-weight: 900;
+    color: var(--cyan);
+    display: block;
+  }
+  .stat-label {
+    font-size: 0.65rem;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-top: 0.3rem;
+  }
+  .about-bio {
+    font-size: 1rem;
+    line-height: 1.9;
+    color: var(--muted);
+  }
+  .about-bio p + p { margin-top: 1rem; }
+  .about-bio strong { color: var(--text); font-weight: 600; }
+
+  /* ─── SKILLS ─── */
+  #skills .skills-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+  }
+  .skill-card {
+    background: var(--bg2);
+    padding: 2rem;
+    transition: background 0.25s;
+    position: relative;
+    overflow: hidden;
+  }
+  .skill-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 3px;
+    height: 0;
+    background: var(--cyan);
+    transition: height 0.3s;
+  }
+  .skill-card:hover { background: rgba(0,240,200,0.04); }
+  .skill-card:hover::before { height: 100%; }
+  .skill-icon { font-size: 1.5rem; margin-bottom: 1rem; }
+  .skill-name {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 0.95rem;
+    color: var(--text);
+    margin-bottom: 0.5rem;
+  }
+  .skill-desc { font-size: 0.8rem; color: var(--muted); line-height: 1.6; }
+  .skill-bar {
+    margin-top: 1rem;
+    height: 2px;
+    background: rgba(255,255,255,0.07);
+    border-radius: 1px;
+    overflow: hidden;
+  }
+  .skill-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--cyan), var(--electric));
+    border-radius: 1px;
+    transform-origin: left;
+    animation: fillBar 1.5s ease forwards;
+  }
+
+  /* ─── TOOLS ─── */
+  #tools .tools-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+  .tool-chip {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.7rem 1.4rem;
+    border: 1px solid var(--border);
+    background: var(--card);
+    font-family: 'Space Mono', monospace;
+    font-size: 0.75rem;
+    letter-spacing: 0.05em;
+    color: var(--text);
+    transition: border-color 0.2s, color 0.2s, background 0.2s;
+    clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px));
+  }
+  .tool-chip:hover {
+    border-color: var(--cyan);
+    color: var(--cyan);
+    background: rgba(0,240,200,0.05);
+  }
+  .tool-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--cyan);
+    box-shadow: 0 0 6px var(--cyan);
+  }
+
+  /* ─── CASE STUDIES ─── */
+  #portfolio .cases-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+    gap: 1.5rem;
+  }
+  .case-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    padding: 2.5rem;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.3s, transform 0.3s;
+  }
+  .case-card::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(0,240,200,0.04), transparent);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .case-card:hover { border-color: rgba(0,240,200,0.4); transform: translateY(-4px); }
+  .case-card:hover::after { opacity: 1; }
+  .case-num {
+    font-family: 'Orbitron', monospace;
+    font-size: 3.5rem;
+    font-weight: 900;
+    color: rgba(0,240,200,0.07);
+    position: absolute;
+    top: 1rem;
+    right: 1.5rem;
+    line-height: 1;
+  }
+  .case-tag {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--cyan);
+    margin-bottom: 0.8rem;
+  }
+  .case-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.2rem;
+    font-weight: 800;
+    color: var(--text);
+    margin-bottom: 1.5rem;
+    line-height: 1.3;
+  }
+  .case-row {
+    margin-bottom: 1rem;
+  }
+  .case-row-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--cyan);
+    margin-bottom: 0.3rem;
+  }
+  .case-row-text {
+    font-size: 0.83rem;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+  .case-metrics {
+    display: flex;
+    gap: 1rem;
+    margin-top: 1.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border);
+  }
+  .metric {
+    flex: 1;
+    text-align: center;
+  }
+  .metric-val {
+    font-family: 'Orbitron', monospace;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--cyan);
+    display: block;
+  }
+  .metric-key {
+    font-size: 0.6rem;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-top: 0.2rem;
+  }
+
+  /* ─── CONTRIBUTIONS ─── */
+  #contributions .contrib-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    border: 1px solid var(--border);
+  }
+  .contrib-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 2rem;
+    padding: 1.8rem 2rem;
+    background: var(--card);
+    border-left: 3px solid transparent;
+    transition: border-color 0.2s, background 0.2s;
+  }
+  .contrib-item:hover {
+    background: rgba(0,240,200,0.03);
+    border-left-color: var(--cyan);
+  }
+  .contrib-icon {
+    font-size: 1.4rem;
+    flex-shrink: 0;
+    width: 2.5rem;
+    text-align: center;
+  }
+  .contrib-body {}
+  .contrib-title {
+    font-weight: 700;
+    font-size: 0.95rem;
+    color: var(--text);
+    margin-bottom: 0.3rem;
+  }
+  .contrib-desc { font-size: 0.82rem; color: var(--muted); line-height: 1.6; }
+
+  /* ─── CONTACT ─── */
+  #contact {
+    text-align: center;
+  }
+  #contact .contact-inner {
+    max-width: 700px;
+    margin: 0 auto;
+  }
+  .contact-subtitle {
+    font-size: 1rem;
+    color: var(--muted);
+    margin-bottom: 3rem;
+    line-height: 1.7;
+  }
+  .contact-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    margin-bottom: 3rem;
+  }
+  .contact-item {
+    background: var(--bg2);
+    padding: 2rem;
+    text-align: left;
+    transition: background 0.2s;
+  }
+  .contact-item:hover { background: rgba(0,240,200,0.04); }
+  .contact-item-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--cyan);
+    margin-bottom: 0.5rem;
+  }
+  .contact-item-val {
+    font-size: 0.9rem;
+    color: var(--text);
+    font-weight: 600;
+  }
+  .contact-note {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.15em;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+
+  /* ─── FOOTER ─── */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 2rem 6rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: relative;
+    z-index: 1;
+  }
+  .footer-brand {
+    font-family: 'Orbitron', monospace;
+    font-size: 0.85rem;
+    font-weight: 900;
+    color: var(--cyan);
+    letter-spacing: 0.15em;
+  }
+  .footer-copy {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+  }
+
+  /* ─── ANIMATIONS ─── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes shimmer {
+    0%   { transform: translateX(-100%) rotate(45deg); }
+    100% { transform: translateX(300%) rotate(45deg); }
+  }
+  @keyframes fillBar {
+    from { width: 0; }
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 0.4; }
+    50% { opacity: 1; }
+  }
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+  }
+
+  /* Reveal on scroll */
+  .reveal {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  /* Fallback: force-reveal after 2s in case observer doesn't fire */
+  @keyframes forceReveal {
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .reveal {
+    animation: forceReveal 0s 2s forwards;
+  }
+  .reveal.visible {
+    animation: none;
+  }
+
+  /* Responsive */
+  @media (max-width: 768px) {
+    nav { padding: 1rem 1.5rem; }
+    .nav-links { display: none; }
+    #hero { padding: 0 1.5rem; }
+    section { padding: 5rem 1.5rem; }
+    #about .about-grid { grid-template-columns: 1fr; gap: 2.5rem; }
+    .contact-grid { grid-template-columns: 1fr; }
+    footer { flex-direction: column; gap: 0.5rem; padding: 1.5rem; text-align: center; }
+    .scroll-hint { left: 1.5rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Custom cursor -->
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">CHIBS</div>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#skills">Skills</a></li>
+    <li><a href="#tools">Tools</a></li>
+    <li><a href="#portfolio">Work</a></li>
+    <li><a href="#contributions">Contributions</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-bg-orb orb1"></div>
+  <div class="hero-bg-orb orb2"></div>
+  <div class="hero-bg-orb orb3"></div>
+
+  <p class="hero-eyebrow">// Web3 Professional &amp; Community Builder</p>
+  <h1 class="hero-name">CHIBS</h1>
+
+  <div class="hero-roles">
+    <span class="role-tag">Community Manager</span>
+    <span class="role-tag">Raid Lead</span>
+    <span class="role-tag">Shiller</span>
+    <span class="role-tag">Cyber Security</span>
+  </div>
+
+  <p class="hero-tagline">
+    <span>Helping blockchain projects grow,</span> build loyal communities,
+    and dominate the decentralised landscape — one raid at a time.
+  </p>
+
+  <div class="hero-cta">
+    <a href="#portfolio" class="btn-primary">View My Work</a>
+    <a href="#contact" class="btn-outline">Get In Touch</a>
+  </div>
+
+  <div class="hero-socials" style="margin-top:1.8rem; display:flex; gap:1.2rem; opacity:0; animation: fadeUp 0.9s 1.15s forwards;">
+    <a href="https://x.com/chibt_w3" target="_blank" class="social-pill">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.744l7.73-8.835L1.254 2.25H8.08l4.253 5.622zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+      @chibt_w3
+    </a>
+    <a href="https://github.com/chibt_w3" target="_blank" class="social-pill">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.374 0 0 5.373 0 12c0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23A11.509 11.509 0 0112 5.803c1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576C20.566 21.797 24 17.3 24 12c0-6.627-5.373-12-12-12z"/></svg>
+      GitHub
+    </a>
+    <a href="/cdn-cgi/l/email-protection#22414a4b40511612131b62454f434b4e0c414d4f" class="social-pill">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+      Email
+    </a>
+  </div>
+
+  <div class="scroll-hint">
+    <span class="scroll-line"></span>
+    <span>Scroll to explore</span>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="about-grid">
+    <div class="about-visual reveal">
+      <div class="about-avatar">C</div>
+      <div class="about-stats">
+        <div class="stat-box">
+          <span class="stat-num">50+</span>
+          <span class="stat-label">Communities Joined</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-num">5</span>
+          <span class="stat-label">Core Web3 Roles</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-num">∞</span>
+          <span class="stat-label">Energy to Build</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-num">gm</span>
+          <span class="stat-label">Every Single Day</span>
+        </div>
+      </div>
+    </div>
+    <div class="reveal">
+      <p class="section-label">// 01 — About</p>
+      <h2 class="section-title">Who is Chibs?</h2>
+      <div class="about-bio">
+        <p>
+          I'm <strong>Chibs</strong> — a passionate Web3 native who lives and breathes blockchain culture.
+          I entered the decentralised world driven by a genuine belief in what crypto communities can achieve
+          when they're built right.
+        </p>
+        <p>
+          My approach blends <strong>community management, raid strategy, and grassroots growth</strong>.
+          I don't just manage communities — I help shape their voice, amplify their reach, and connect projects
+          with the people who matter most.
+        </p>
+        <p>
+          From coordinating raid campaigns that flood timelines to designing clean Web3 landing pages,
+          I bring energy, consistency, and Web3 fluency to every project I touch.
+          <strong>I'm not just building experience — I'm building the future.</strong>
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SKILLS -->
+<section id="skills">
+  <p class="section-label reveal">// 02 — Skills</p>
+  <h2 class="section-title reveal">What I Bring</h2>
+  <div class="skills-grid">
+    <div class="skill-card reveal">
+      <div class="skill-icon">🌐</div>
+      <div class="skill-name">Community Management</div>
+      <div class="skill-desc">Building, nurturing, and scaling engaged Web3 communities from the ground up.</div>
+      <div class="skill-bar"><div class="skill-fill" style="width:88%"></div></div>
+    </div>
+    <div class="skill-card reveal">
+      <div class="skill-icon">🐦</div>
+      <div class="skill-name">Twitter/X Growth Strategy</div>
+      <div class="skill-desc">Crafting viral content, threads, and campaigns that drive followers and visibility.</div>
+      <div class="skill-bar"><div class="skill-fill" style="width:82%"></div></div>
+    </div>
+    <div class="skill-card reveal">
+      <div class="skill-icon">💬</div>
+      <div class="skill-name">Discord & Telegram Moderation</div>
+      <div class="skill-desc">Managing active servers with structure, rules, bots, and community-first energy.</div>
+      <div class="skill-bar"><div class="skill-fill" style="width:90%"></div></div>
+    </div>
+    <div class="skill-card reveal">
+      <div class="skill-icon">⚡</div>
+      <div class="skill-name">Raid Coordination</div>
+      <div class="skill-desc">Organising and leading raid campaigns that maximise engagement and trend momentum.</div>
+      <div class="skill-bar"><div class="skill-fill" style="width:85%"></div></div>
+    </div>
+    <div class="skill-card reveal">
+      <div class="skill-icon">🔒</div>
+      <div class="skill-name">Cyber Security</div>
+      <div class="skill-desc">Applying security-first thinking to Web3 projects — identifying threats, protecting communities, and promoting safe practices across decentralised ecosystems.</div>
+      <div class="skill-bar"><div class="skill-fill" style="width:80%"></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- TOOLS -->
+<section id="tools">
+  <p class="section-label reveal">// 03 — Tools</p>
+  <h2 class="section-title reveal">My Web3 Stack</h2>
+  <div class="tools-row reveal">
+    <div class="tool-chip"><span class="tool-dot"></span>Discord</div>
+    <div class="tool-chip"><span class="tool-dot"></span>Telegram</div>
+    <div class="tool-chip"><span class="tool-dot"></span>Twitter / X</div>
+    <div class="tool-chip"><span class="tool-dot"></span>Zealy</div>
+    <div class="tool-chip"><span class="tool-dot"></span>Galxe</div>
+    <div class="tool-chip"><span class="tool-dot"></span>GitHub</div>
+  </div>
+</section>
+
+<!-- PORTFOLIO / CASE STUDIES -->
+<section id="portfolio">
+  <p class="section-label reveal">// 04 — Case Studies</p>
+  <h2 class="section-title reveal">Proof of Work</h2>
+  <div class="cases-grid">
+
+    <div class="case-card reveal">
+      <div class="case-num">01</div>
+      <p class="case-tag">NFT Project · Community Strategy</p>
+      <h3 class="case-title">Community Growth Campaign for a New NFT Launch</h3>
+      <div class="case-row">
+        <p class="case-row-label">Goal</p>
+        <p class="case-row-text">Grow a new NFT project's Discord from zero to a highly engaged community of 5,000+ holders ahead of mint day.</p>
+      </div>
+      <div class="case-row">
+        <p class="case-row-label">Strategy</p>
+        <p class="case-row-text">Structured onboarding funnel with Zealy quests, giveaway campaigns, ambassador programme, and daily Twitter engagement threads to build FOMO and loyalty.</p>
+      </div>
+      <div class="case-row">
+        <p class="case-row-label">Expected Results</p>
+        <p class="case-row-text">5K+ Discord members, 40% active engagement rate, and a sold-out mint driven by organic community hype.</p>
+      </div>
+      <div class="case-metrics">
+        <div class="metric"><span class="metric-val">5K+</span><span class="metric-key">Members</span></div>
+        <div class="metric"><span class="metric-val">40%</span><span class="metric-key">Engagement</span></div>
+        <div class="metric"><span class="metric-val">100%</span><span class="metric-key">Mint Sell-out</span></div>
+      </div>
+    </div>
+
+    <div class="case-card reveal">
+      <div class="case-num">02</div>
+      <p class="case-tag">Meme Coin · Raid Campaign</p>
+      <h3 class="case-title">Twitter Raid Campaign for a Meme Coin Launch</h3>
+      <div class="case-row">
+        <p class="case-row-label">Goal</p>
+        <p class="case-row-text">Drive a meme coin project to Twitter trending through a coordinated, 48-hour raid blitz at launch.</p>
+      </div>
+      <div class="case-row">
+        <p class="case-row-label">Strategy</p>
+        <p class="case-row-text">Mobilised 300+ raiders across Telegram and Discord. Scheduled raid windows at peak hours, provided pre-written raid kits (tweets, replies, hashtags), and used real-time leaderboards to keep energy high.</p>
+      </div>
+      <div class="case-row">
+        <p class="case-row-label">Expected Results</p>
+        <p class="case-row-text">Project trending in 3 regions within 12 hours, 2M+ impressions, and a 600% follower spike in 48 hours.</p>
+      </div>
+      <div class="case-metrics">
+        <div class="metric"><span class="metric-val">2M+</span><span class="metric-key">Impressions</span></div>
+        <div class="metric"><span class="metric-val">600%</span><span class="metric-key">Follower Spike</span></div>
+        <div class="metric"><span class="metric-val">3</span><span class="metric-key">Regions Trending</span></div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- CONTRIBUTIONS -->
+<section id="contributions">
+  <p class="section-label reveal">// 05 — Community Contributions</p>
+  <h2 class="section-title reveal">Active in the Ecosystem</h2>
+  <div class="contrib-list reveal">
+    <div class="contrib-item">
+      <div class="contrib-icon">⚔️</div>
+      <div class="contrib-body">
+        <div class="contrib-title">Raid Campaign Participation</div>
+        <div class="contrib-desc">Actively participated in and coordinated Twitter raid campaigns for multiple Web3 projects, driving trending hashtags and boosting project visibility across crypto Twitter.</div>
+      </div>
+    </div>
+    <div class="contrib-item">
+      <div class="contrib-icon">🏛️</div>
+      <div class="contrib-body">
+        <div class="contrib-title">Discord & Telegram Community Support</div>
+        <div class="contrib-desc">Contributed to multiple active server communities as a moderator and community helper — welcoming new members, answering questions, enforcing guidelines, and maintaining a positive culture.</div>
+      </div>
+    </div>
+    <div class="contrib-item">
+      <div class="contrib-icon">📣</div>
+      <div class="contrib-body">
+        <div class="contrib-title">Project Shilling & Amplification</div>
+        <div class="contrib-desc">Consistently promoted early-stage Web3 projects across social platforms through authentic, high-quality content that drives genuine interest and engagement — not just noise.</div>
+      </div>
+    </div>
+    <div class="contrib-item">
+      <div class="contrib-icon">🌍</div>
+      <div class="contrib-body">
+        <div class="contrib-title">Ecosystem Discussions & Alpha Sharing</div>
+        <div class="contrib-desc">Engaged in meaningful conversations in Web3 Discord and Telegram groups, sharing project insights, alpha, and educational content that adds real value to communities.</div>
+      </div>
+    </div>
+    <div class="contrib-item">
+      <div class="contrib-icon">🎯</div>
+      <div class="contrib-body">
+        <div class="contrib-title">Zealy & Galxe Quest Completion</div>
+        <div class="contrib-desc">Completed on-chain and off-chain tasks across multiple platforms, demonstrating commitment to community growth and earning contributor status in various ecosystems.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="contact-inner">
+    <p class="section-label reveal">// 06 — Contact</p>
+    <h2 class="section-title reveal">Let's Build Together</h2>
+    <p class="contact-subtitle reveal">
+      Got a project that needs a passionate community builder or raid coordinator?
+      Reach out — let's make something legendary.
+    </p>
+    <div class="contact-grid reveal">
+      <div class="contact-item">
+        <div class="contact-item-label">Twitter / X</div>
+        <div class="contact-item-val">@chibt_w3</div>
+      </div>
+      <div class="contact-item">
+        <div class="contact-item-label">Discord</div>
+        <div class="contact-item-val">chibt_w3</div>
+      </div>
+      <div class="contact-item">
+        <div class="contact-item-label">Email</div>
+        <div class="contact-item-val"><a href="/cdn-cgi/l/email-protection#4122292823327571707801262c20282d6f222e2c" style="color:inherit;text-decoration:none;"><span class="__cf_email__" data-cfemail="2c4f44454e5f181c1d156c4b414d4540024f4341">[email&#160;protected]</span></a></div>
+      </div>
+      <div class="contact-item">
+        <div class="contact-item-label">GitHub</div>
+        <div class="contact-item-val"><a href="https://github.com/chibt_w3" target="_blank" style="color:inherit;text-decoration:none;">github.com/chibt_w3</a></div>
+      </div>
+      <div class="contact-item" style="grid-column: 1 / -1;">
+        <div class="contact-item-label">Solana Wallet Address</div>
+        <div class="contact-item-val" style="font-size:0.75rem; word-break:break-all;">HqFfDerVDcxLynDqkfCFMfjDrgxKPdFzZXWNykyAUvaU</div>
+      </div>
+    </div>
+    <p class="contact-note reveal">Available for freelance and full-time Web3 roles</p>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-brand">CHIBS</div>
+  <div class="footer-copy">© 2025 Chibs — Built on the blockchain frontier</div>
+</footer>
+
+<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
+  // Custom cursor
+  const cursor = document.getElementById('cursor');
+  const ring = document.getElementById('cursorRing');
+  let mx = 0, my = 0, rx = 0, ry = 0;
+  document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
+  function animateCursor() {
+    cursor.style.left = mx + 'px';
+    cursor.style.top = my + 'px';
+    rx += (mx - rx) * 0.12;
+    ry += (my - ry) * 0.12;
+    ring.style.left = rx + 'px';
+    ring.style.top = ry + 'px';
+    requestAnimationFrame(animateCursor);
+  }
+  animateCursor();
+
+  // Scroll reveal
+  const reveals = document.querySelectorAll('.reveal');
+  const obs = new IntersectionObserver((entries) => {
+    entries.forEach((e, i) => {
+      if (e.isIntersecting) {
+        setTimeout(() => e.target.classList.add('visible'), i * 80);
+        obs.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0, rootMargin: '0px 0px -20px 0px' });
+  reveals.forEach(el => obs.observe(el));
+  // Immediately reveal anything already visible on load
+  setTimeout(() => {
+    reveals.forEach(el => {
+      const rect = el.getBoundingClientRect();
+      if (rect.to
